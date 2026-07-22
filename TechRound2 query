@@ -1,0 +1,30 @@
+
+SELECT
+    date,
+    resource_id,
+
+    MIN(CASE
+            WHEN is_clock_in = 1 THEN start_time
+        END) AS clock_in_time,
+
+    MAX(CASE
+            WHEN is_clock_out = 1 THEN end_time
+        END) AS clock_out_time,
+
+    ROUND(
+        SUM(
+            CASE
+                WHEN start_time IS NULL
+                  OR end_time IS NULL
+                  OR start_time > end_time
+                THEN 0
+                ELSE (julianday(end_time) - julianday(start_time)) * 24
+            END
+        ),
+        2
+    ) AS total_hours
+
+FROM test_de
+GROUP BY date, resource_id
+ORDER BY date, resource_id;
+
