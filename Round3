@@ -1,0 +1,20 @@
+Questions- 
+1: the query that you see is very very slow. what can i do
+2 We need to delete 500 million rows older than 90 days from a MySQL table. What is the safest way?
+
+Answers-
+1. 
+* firstly I would run Explain to see the execution plan of the query to plan my further steps
+* it will give me type, possible indexes, index used, rows scanned and additional info about the query execution 
+* if we often filter our records based on created_at datetime column then I would consider partitioning our records based on the date column
+* the partitioning helps in data skipping and reducing overall scan of the data its applied on low cardinality columns such as date or maybe country etx
+* the Indexes defined are sufficient and we should use the leftmost key principle so that our Index actually works in reducing the data scan we can also consider using composite key on client_id and other columns such as advertiser_id , created_at to improve performance and avoiding business keys redundance
+* making sure that we are comparing the correct data types
+
+
+2. 
+* if the table is partitioned based on date column then I would consider dropping those partitions instead of standard delete
+* if the table is not partitioned then I would consider deleting the rows based on pagination instead of offset since the dataset is huge
+* I would perform the deletion in batches on off peak hours, to avoid effecting the concurrent users on the database
+* I would configure the batch size by sampling a delete batch and monitoring its execution, locks
+* I would maintain track of the batches by batch Id and last deleted id so In case of a batch failure we can resume from that Id or batch basically like Checkpointing
